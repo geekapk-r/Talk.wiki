@@ -1,6 +1,6 @@
-# Complete Documentation of Project GeekApk
+# Complete Documentation of Project GeekApk __::__ _Backend_
 
-这是 __GeekApk Project__ 的完整文档，包含：
+这是 __GeekApk Project__ 后端的完整文档，包含：
 
 #### 额外定义
 
@@ -15,7 +15,7 @@
 + [JSON](//json.org) __RESTFul API 对象__ 文档
 + GeekApk __RESTFul API__ 文档
 + 使用 _PostgreSQL_ 语言编写的 __database migration__ 程序
-+ [Diesel](//diesel.rs) Rust __Queryable, Insertable__ 数据结构定义
++ [Diesel](//diesel.rs) [Rust](//rust-lang.org) __Queryable, Insertable__ 数据结构定义
 
 ## 文档和设计标准
 
@@ -100,6 +100,49 @@ WEBHOOKS='replyToMessage:2333:https://bar.org/bot;commentApp:23:https://geekbot.
 触发时 GeekApk 服务器使用 `POST` 为 _HTTP 方法_，相应 _对象_ 的 _ID_ 为 _POST body_ 请求目标地址，如果失败只会被记录在服务程序的 _错误输出_ 里
 
 ### 身份验证和权限管理
+
+GeekApk 使用 __基于角色__ 的权限系统，验证需要的令牌保存在 _cookie_ 里
+
+GeekApk 有以下 __3__ 种角色：
++ __权限汪__ :dog:（确信）
++ __用户__
++ __未登录用户__
+
+无论是 __权限汪__、__用户__ 还是 __未登录用户__ 都可以有多个
+
+#### 权限细则
+
+##### 权限汪（独立于用户的概念） < 未登录用户
+
+权限汪不一定需要有一个 _GeekApk 账户_，实际上，权限狗只需要服务器的 __管理令牌__ 就可以验证自己的身份
+
+这也意味着权限汪其实只代表了 GeekApk _管理人员_ 比 _普通用户_ __多__ 的权限，但它没有普通用户所拥有的权限 ~~233~~
+
++ 权限汪可以创建/删除 _用户_
++ 权限汪可以修改 _用户_ 的 _分发密码_
++ 权限汪可以停用/激活 _用户_
++ 权限汪可以创建/修改/删除 _分类_
++ 权限汪可以删除 _评论_
++ 权限汪可以删除 _应用_
+
+权限汪需要知道服务器根据启动时 `DOGETOK` 环境变量设置的密码并在请求相应管理 API 时作为 URL 参数 `token` 填写
+
+##### 用户 < 未登录用户
+
++ 用户不能创建 _用户_
++ 用户不能创建 _分类_
++ 用户可以 __创建__ 未禁止创建的 _实体_ 和 __修改/删除__ 自己所创建的 _实体_ 或 _MailBox 记录_
++ 用户可以 __登录 WebSocket 平台__
+
+用户需要使用 _分发密码_ 创建一个自己的 _密码_（内部表示为 `passhash`）
+
+在创建之后，用户也可以使用 _分发密码_（内部表示为 `metapass`）重置自己的密码
+
+WebSocket 验证方式参见上文 _WebSocket API_，请求需要 _验证身份_ 的 API 时，必须携带 `geekapk_uid` 和 `geekapk_passhash` 两个 cookie 来验证自己的身份，服务器 __不会猜测__ 你需要使用的用户身份
+
+##### 未登录用户
+
+除了 __创建实体__ 和 __登录 WebSocket 平台__ 外没有其它限制
 
 ## 后端数据结构
 
